@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>⚡ CONTROL YOUR TELEGRAM BOT ACCESS ⚡</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@700;900&family=Exo+2:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+  :root{
+    --bg:#000;
+    --termux-green:#00ff44;
+    --termux-green-2:#00e63a;
+    --panel-bg:rgba(0,0,0,0.6);
+    --accent:#00ff66;
+    --danger:#ff4d4d;
+    --neon-blue:#00eeff;
+    --neon-purple:#cc00ff;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+  body{
+    background:var(--bg);
+    font-family:'Orbitron', monospace;
+    color:var(--accent);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    min-height:100vh;
+    overflow-y: auto;
+  }
+  
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 12px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #000;
+    border-radius: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, var(--termux-green), var(--neon-blue));
+    border-radius: 10px;
+    border: 3px solid #000;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(to bottom, var(--neon-blue), var(--termux-green));
+  }
+
+  canvas{position:fixed;inset:0;z-index:-2;display:block}
+
+  /* PRELOADER ANIMATION */
+  #preloader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+  }
+
+  .loader-container {
+    text-align: center;
+  }
+
+  .loader-logo {
+    font-size: 48px;
+    color: var(--termux-green);
+    margin-bottom: 20px;
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-shadow: 0 0 10px var(--termux-green),
+                 0 0 20px var(--termux-green);
+    animation: pulse 2s infinite;
+  }
+
+  .loader-text {
+    font-size: 16px;
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 15px;
+  }
+
+  .progress-bar {
+    width: 300px;
+    height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    margin-top: 30px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(to right, var(--termux-green), var(--neon-blue));
+    border-radius: 10px;
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.7;
+      transform: scale(1.05);
+    }
+  }
+
+  /* subtle backdrop glow */
+  .back-glow{
+    pointer-events:none;
+    position:fixed;
+    inset: -30% -30% auto auto;
+    width:60vw;
+    height:60vh;
+    background: radial-gradient(circle at 10% 20%, rgba(0,255,68,0.06), transparent 10%),
+                radial-gradient(circle at 90% 80%, rgba(0,230,58,0.04), transparent 14%);
+    z-index:-1;
+    mix-blend-mode:screen;
+  }
+
+  /* ---------------- LOGIN PAGE ---------------- */
+  #login-box{
+    width:92%;
+    max-width:450px;
+    margin:100px auto 30px auto;
+    background: rgba(0,0,0,0.8);
+    border: 1px solid rgba(0,255,68,0.3);
+    padding: 30px;
+    border-radius: 15px;
+    text-align:center;
+    position:relative;
+    z-index:3;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 15px 40px rgba(0,255,68,0.15),
+                0 0 0 1px rgba(0,255,68,0.1);
+    display: none;
+  }
+
+  #login-box h2{
+    font-size:24px;
+    margin-bottom:20px;
+    color:var(--termux-green);
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(0,255,68,0.5);
+  }
+
+  #key{
+    width:100%;
+    padding:15px 20px;
+    border-radius:10px;
+    border: 1px solid rgba(0,255,68,0.3);
+    background: rgba(0,0,0,0.9);
+    color: var(--termux-green);
+    font-size:16px;
+    text-align:center;
+    outline:none;
+    letter-spacing: 4px;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.05);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+  }
+  
+  #key:focus{
+    box-shadow: 0 10px 30px rgba(0,255,68,0.2);
+    border-color: var(--termux-green);
+  }
+  
+  #key::placeholder{ 
+    color: rgba(0,255,68,0.4); 
+    letter-spacing: 2px;
+  }
+
+  #login-btn{
+    margin-top:20px;
+    width:100%;
+    padding:16px;
+    font-size:16px;
+    background: linear-gradient(to bottom, var(--termux-green), var(--termux-green-2));
+    color:#000;
+    font-weight:900;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    box-shadow: 0 10px 30px rgba(0,255,68,0.3);
+  }
+  
+  #login-btn:hover{
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(0,255,68,0.4);
+  }
+  
+  #login-btn:active{
+    transform: translateY(0);
+  }
+
+  .muted{
+    font-size:13px;
+    color: rgba(160,255,180,0.5);
+    margin-top: 15px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 400;
+    letter-spacing: 1px;
+  }
+
+/* DISCLAIMER BOX */
+  .disclaimer-box{
+    width:92%;
+    max-width:450px;
+    margin: 30px auto 50px auto;
+    background: rgba(0,0,0,0.9);
+    border: 2px solid rgba(255,68,68,0.3);
+    border-radius: 15px;
+    padding: 25px;
+    text-align:center;
+    position:relative;
+    z-index:3;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 15px 40px rgba(255,0,0,0.15);
+    display: none;
+  }
+
+  .disclaimer-title{
+    font-size:20px;
+    font-weight:900;
+    color:#ff4444;
+    margin-bottom: 20px;
+    font-family: 'Rajdhani', sans-serif;
+    letter-spacing: 1.5px;
+    line-height: 1.4;
+    text-shadow: 0 0 10px rgba(255,68,68,0.5);
+  }
+
+  .disclaimer-text{
+    font-size: 14px;
+    line-height: 1.6;
+    color: #fff;
+    text-align: center;
+    font-weight: 600;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  .disclaimer-line{
+    padding: 8px 0;
+    margin: 8px 0;
+    color: #ff8888;
+  }
+
+/* ---------------- MAIN PAGE ---------------- */
+  .page{
+    display: none;
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 20px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .heading{
+    text-align:center;
+    font-size: 26px;
+    letter-spacing: 2px;
+    padding: 15px 0;
+    font-weight: 900;
+    color: var(--termux-green);
+    border-top: 2px solid rgba(0,255,68,0.2);
+    border-bottom: 2px solid rgba(0,255,68,0.2);
+    margin-bottom: 30px;
+    text-shadow: 0 0 10px rgba(0,255,68,0.3);
+    font-family: 'Exo 2', sans-serif;
+  }
+
+  .panel{
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .card{
+    background: linear-gradient(to bottom, rgba(0,0,0,0.7), rgba(0,0,0,0.5));
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(0,255,68,0.2);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 140px;
+    position: relative;
+    backdrop-filter: blur(5px);
+    transition: all 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0,255,68,0.2);
+    border-color: rgba(0,255,68,0.4);
+  }
+
+  .title{
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--accent);
+    text-align: center;
+    margin-bottom: 15px;
+    text-shadow: 0 2px 5px rgba(0,255,68,0.2);
+    font-family: 'Exo 2', sans-serif;
+    letter-spacing: 1px;
+  }
+  
+  .link{display:none}
+
+/* COPY BUTTON */
+  .copy{
+    width:100%;
+    height: 42px;
+    background: linear-gradient(to bottom, var(--accent), #00d65a);
+    color: #000;
+    padding: 10px 0;
+    border-radius: 8px;
+    font-weight: 900;
+    font-size: 14px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,255,68,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+    font-family: 'Rajdhani', sans-serif;
+  }
+  
+  .copy:hover {
+    background: linear-gradient(to bottom, #00ff66, #00cc52);
+    box-shadow: 0 12px 25px rgba(0,255,68,0.3);
+    transform: translateY(-2px);
+  }
+  
+  .copy:active {
+    transform: translateY(0);
+  }
+  
+  .copy.copied{
+    background: linear-gradient(to bottom, #8affb6, #00ff66);
+    animation: copySuccess 0.5s ease;
+  }
+  
+  @keyframes copySuccess {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  .footer{
+    text-align: center;
+    margin-top: 40px;
+    font-size: 16px;
+    font-weight: 700;
+    color: rgba(160,255,180,0.9);
+    padding: 15px;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(0,255,68,0.2);
+    font-family: 'Exo 2', sans-serif;
+    letter-spacing: 1px;
+  }
+
+  .owner{
+    position: fixed;
+    bottom: 15px;
+    right: 15px;
+    color: var(--termux-green);
+    font-size: 13px;
+    text-shadow: 0 0 8px rgba(0,255,68,0.3);
+    z-index: 3;
+    background: rgba(0,0,0,0.7);
+    padding: 8px 15px;
+    border-radius: 20px;
+    border: 1px solid rgba(0,255,68,0.2);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+/* NOTES AREA */
+  .notes-box{
+    width: 95%;
+    max-width: 1200px;
+    margin: 30px auto;
+    background: rgba(0,0,0,0.85);
+    border: 2px solid rgba(0,255,68,0.2);
+    border-radius: 15px;
+    padding: 25px;
+    display: block;
+    z-index: 2;
+    position: relative;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 15px 40px rgba(0,255,68,0.15);
+  }
+
+  .notes-title{
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--termux-green);
+    width: 100%;
+    padding-bottom: 15px;
+    border-bottom: 2px solid rgba(0,255,68,0.3);
+    margin-bottom: 20px;
+    text-align: center;
+    font-family: 'Exo 2', sans-serif;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(0,255,68,0.3);
+  }
+
+  .notes-text{
+    font-size: 13px;
+    line-height: 1.4;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    width: 100%;
+  }
+
+  /* HACK ITEMS IN TWO COLUMNS */
+  .hack-item{
+    padding: 12px 15px;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.9);
+    border: 2px solid;
+    font-weight: 700;
+    font-size: 13px;
+    text-align: center;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Rajdhani', sans-serif;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  
+  .hack-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px currentColor;
+  }
+  
+  /* Different colors for different items */
+  .hack-item:nth-child(1) { color: #00ff44; border-color: #00ff44; }
+  .hack-item:nth-child(2) { color: #ff44ff; border-color: #ff44ff; }
+  .hack-item:nth-child(3) { color: #44ffff; border-color: #44ffff; }
+  .hack-item:nth-child(4) { color: #ffff44; border-color: #ffff44; }
+  .hack-item:nth-child(5) { color: #ff4444; border-color: #ff4444; }
+  .hack-item:nth-child(6) { color: #44ff44; border-color: #44ff44; }
+  .hack-item:nth-child(7) { color: #8844ff; border-color: #8844ff; }
+  .hack-item:nth-child(8) { color: #ff8844; border-color: #ff8844; }
+  .hack-item:nth-child(9) { color: #44ff88; border-color: #44ff88; }
+  .hack-item:nth-child(10) { color: #ff44aa; border-color: #ff44aa; }
+  .hack-item:nth-child(11) { color: #aaff44; border-color: #aaff44; }
+  .hack-item:nth-child(12) { color: #44aaff; border-color: #44aaff; }
+  .hack-item:nth-child(13) { color: #ffaa44; border-color: #ffaa44; }
+  .hack-item:nth-child(14) { color: #aa44ff; border-color: #aa44ff; }
+  .hack-item:nth-child(15) { color: #44ffaa; border-color: #44ffaa; }
+  .hack-item:nth-child(16) { color: #ff4488; border-color: #ff4488; }
+  .hack-item:nth-child(17) { color: #88ff44; border-color: #88ff44; }
+  .hack-item:nth-child(18) { color: #4488ff; border-color: #4488ff; }
+  .hack-item:nth-child(19) { color: #ff8844; border-color: #ff8844; }
+  .hack-item:nth-child(20) { color: #44ff44; border-color: #44ff44; }
+  .hack-item:nth-child(21) { color: #ff44ff; border-color: #ff44ff; }
+  .hack-item:nth-child(22) { color: #ffff44; border-color: #ffff44; }
+  .hack-item:nth-child(23) { color: #44ffff; border-color: #44ffff; }
+  .hack-item:nth-child(24) { color: #ff4444; border-color: #ff4444; }
+
+/* SCROLL TO TOP BUTTON */
+  .scroll-top {
+    position: fixed;
+    bottom: 70px;
+    right: 15px;
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(to bottom, var(--termux-green), var(--neon-blue));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000;
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0,255,68,0.4);
+    border: 2px solid rgba(255,255,255,0.2);
+  }
+
+  .scroll-top.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .scroll-top:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,255,68,0.6);
+  }
+
+/* tiny responsive */
+  @media (max-width: 1200px){
+    .page{
+      max-width: 95%;
+    }
+  }
+
+  @media (max-width: 992px){
+    .panel{
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 768px){
+    .panel{
+      grid-template-columns: 1fr;
+    }
+    .notes-text{
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .hack-item{
+      height: 40px;
+      font-size: 12px;
+      padding: 10px 12px;
+    }
+    .notes-title{
+      font-size: 20px;
+    }
+    .heading{
+      font-size: 22px;
+    }
+    .disclaimer-box{
+      padding: 20px;
+    }
+    .disclaimer-title{
+      font-size: 18px;
+    }
+    .disclaimer-text{
+      font-size: 13px;
+    }
+    .loader-logo{
+      font-size: 36px;
+    }
+    .loader-text{
+      font-size: 14px;
+    }
+  }
+
+  @media (max-width: 576px){
+    #login-box{
+      padding: 25px;
+      margin: 70px auto 20px auto;
+    }
+    .heading{
+      font-size: 20px;
+    }
+    .notes-title{
+      font-size: 18px;
+    }
+    .hack-item{
+      height: 38px;
+      font-size: 11px;
+      padding: 8px 10px;
+    }
+    .disclaimer-box{
+      padding: 18px;
+      margin: 20px auto 30px auto;
+    }
+    .disclaimer-title{
+      font-size: 16px;
+    }
+    .disclaimer-text{
+      font-size: 12px;
+    }
+    .loader-logo{
+      font-size: 28px;
+    }
+    .loader-text{
+      font-size: 12px;
+    }
+    .progress-bar{
+      width: 250px;
+    }
+    .owner{
+      font-size: 11px;
+      padding: 6px 12px;
+    }
+    .scroll-top{
+      width: 40px;
+      height: 40px;
+      bottom: 60px;
+    }
+  }
+
+  @media (max-width: 400px){
+    .panel{
+      gap: 15px;
+    }
+    .card{
+      padding: 15px;
+    }
+    .notes-text{
+      gap: 10px;
+    }
+    .hack-item{
+      font-size: 10px;
+      padding: 6px 8px;
+    }
+    .loader-logo{
+      font-size: 24px;
+    }
+    .progress-bar{
+      width: 200px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- PRELOADER -->
+<div id="preloader">
+  <div class="loader-container">
+    <div class="loader-logo">SYSTEM HACKZ</div>
+    <div class="loader-text">LOADING SYSTEM...</div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+</div>
+
+<div class="back-glow"></div>
+<canvas id="matrix"></canvas>
+
+<!-- LOGIN PAGE -->
+<div id="login-box">
+  <h2>ENTER ACCESS KEY</h2>
+  <input type="password" id="key" placeholder="Enter Secret Key" autocomplete="off" />
+  <button id="login-btn">LOGIN</button>
+  <div class="muted">— Enter the secret key to continue —</div>
+</div>
+
+<!-- DISCLAIMER -->
+<div class="disclaimer-box" id="disclaimerBox">
+  <div class="disclaimer-title">⚠️ महत्वपूर्ण चेतावनी ⚠️</div>
+  <div class="disclaimer-text">
+    <div class="disclaimer-line">इस टूल का गलत उपयोग खतरनाक हो सकता है</div>
+    <div class="disclaimer-line">किसी की निजता या डेटा से छेड़छाड़ कानूनी अपराध है</div>
+    <div class="disclaimer-line">शैक्षणिक उद्देश्य के लिए ही उपयोग करें</div>
+    <div class="disclaimer-line">गैर-कानूनी गतिविधियों की जिम्मेदारी आपकी होगी</div>
+    <div class="disclaimer-line">सुरक्षित और जिम्मेदारी से उपयोग करें</div>
+  </div>
+</div>
+
+<!-- MAIN PAGE -->
+<div class="page" id="main">
+  <div class="heading">⚡ CONTROL YOUR TELEGRAM BOT ACCESS ⚡</div>
+  <div class="panel" id="panel"></div>
+  
+  <!-- NOTES SECTION -->
+  <div class="notes-box">
+    <div class="notes-title">💎 PAID FEATURES (MY NOTES) 💎</div>
+    <div class="notes-text" id="notes-text">
+      <div class="hack-item">🖥️ FULL CUNTROL PHONE</div>
+      <div class="hack-item">⚡ WHATSAPP HACK RAT</div>
+      <div class="hack-item">🎭 BYPASS PHISH PERMISSION</div>
+      <div class="hack-item">🌍 LOCATION NUMBER</div>
+      <div class="hack-item">📶 SIM INFO TRACKING</div>
+      <div class="hack-item">💀 WIFI PASSWORD CRACK</div>
+      <div class="hack-item">📵 VARUS RENSWARE</div>
+      <div class="hack-item">🎯 INSTA PASS CRACK</div>
+      <div class="hack-item">💥 BOMBER MAKING APP</div>
+      <div class="hack-item">📡 NETWORK JAMMER</div>
+      <div class="hack-item">👹 WHATSAPP VANISH</div>
+      <div class="hack-item">📞 CALL HISTORY HACK</div>
+      <div class="hack-item">🤖 BLUETOOTH HACK</div>
+      <div class="hack-item">💀 DARECT MALWARE</div>
+      <div class="hack-item">📱 ANDROID FULL CONTROL</div>
+      <div class="hack-item">🎥 VIDEO MALWARE</div>
+      <div class="hack-item">📸 BACK CAMERA LIVE</div>
+      <div class="hack-item">📧 EMAIL PHISH VIP</div>
+      <div class="hack-item">⌨️ KEYLOGGER ADVANCE</div>
+      <div class="hack-item">💬 WHATSAPP PHISH VIP</div>
+      <div class="hack-item">📱 WHATSAPP HACK</div>
+      <div class="hack-item">🖼️ IMAGE RAT DOWNLOAD</div>
+      <div class="hack-item">⭐ VIP TOOLS ADD</div>
+      <div class="hack-item">🎤 MICROPHONE PHISH</div>
+    </div>
+  </div>
+  
+  <div class="footer">✨ NEXT UPDATE COMING SOON ✨</div>
+</div>
+
+<!-- SCROLL TO TOP BUTTON -->
+<div class="scroll-top" id="scrollTop">
+  <i class="fas fa-arrow-up"></i>
+</div>
+
+<div class="owner">👑 𝗦𝗬𝗦𝗧𝗘𝗠 𝗛𝗔𝗖𝗞𝗭 🔥</div>
+
+<script>
+// Wait for page to load
+document.addEventListener('DOMContentLoaded', function() {
+  // Start preloader
+  const progressFill = document.getElementById('progressFill');
+  
+  // Animate progress bar from 0 to 100% in 3 seconds
+  let width = 0;
+  const interval = setInterval(function() {
+    if (width >= 100) {
+      clearInterval(interval);
+      // Hide preloader and show login page
+      setTimeout(function() {
+        document.getElementById('preloader').style.display = 'none';
+        document.getElementById('login-box').style.display = 'block';
+        document.getElementById('disclaimerBox').style.display = 'block';
+        startMatrixBackground();
+        initScrollToTop();
+      }, 500);
+    } else {
+      width++;
+      progressFill.style.width = width + '%';
+    }
+  }, 30); // 3 seconds total
+});
+
+/* MATRIX BACKGROUND */
+let matrixAnimationId;
+
+function startMatrixBackground() {
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+  
+  let fontSize = 14;
+  let cols = 0;
+  let drops = [];
+  
+  function resizeCanvas(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    cols = Math.max(1, Math.floor(canvas.width / fontSize));
+    drops = new Array(cols).fill(1);
+  }
+  
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+  
+  function drawMatrix(){
+    ctx.fillStyle = 'rgba(0,0,0,0.05)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+  
+    ctx.font = `${fontSize}px monospace`;
+    ctx.fillStyle = '#00ff44';
+  
+    for(let i=0;i<drops.length;i++){
+      const text = Math.random() > 0.5 ? '1' : '0';
+      const x = i * fontSize;
+      const y = drops[i] * fontSize;
+      
+      ctx.fillText(text, x, y);
+      
+      if(y > canvas.height && Math.random() > 0.975){
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }
+  
+  function animate(){
+    drawMatrix();
+    matrixAnimationId = requestAnimationFrame(animate);
+  }
+  
+  animate();
+}
+
+/* SCROLL TO TOP BUTTON */
+function initScrollToTop() {
+  const scrollTopBtn = document.getElementById('scrollTop');
+  
+  window.addEventListener('scroll', function() {
+    if (window.pageYOffset > 300) {
+      scrollTopBtn.classList.add('active');
+    } else {
+      scrollTopBtn.classList.remove('active');
+    }
+  });
+  
+  scrollTopBtn.addEventListener('click', function() {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  });
+}
+
+/* LOGIN SYSTEM */
+const loginBtn = document.getElementById('login-btn');
+const keyInput = document.getElementById('key');
+const loginBox = document.getElementById('login-box');
+const mainPage = document.getElementById('main');
+const disclaimerBox = document.getElementById('disclaimerBox');
+
+loginBtn.addEventListener('click', handleLogin);
+keyInput.addEventListener('keypress', function(e){ 
+  if (e.key === 'Enter') handleLogin(); 
+});
+
+function handleLogin(){
+  const v = keyInput.value.trim();
+  const correctKey = '25808555';
+  
+  if (v === correctKey) {
+    // Success - hide login and disclaimer
+    loginBox.style.display = 'none';
+    disclaimerBox.style.display = 'none';
+    
+    // Scroll to top smoothly
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+    
+    // Show main page after a short delay
+    setTimeout(() => {
+      mainPage.style.display = 'block';
+      populatePanel();
+    }, 300);
+    
+  } else {
+    // Wrong key - show error
+    const originalPlaceholder = keyInput.placeholder;
+    keyInput.value = '';
+    keyInput.placeholder = '❌ WRONG KEY!';
+    keyInput.style.borderColor = '#ff4d4d';
+    keyInput.style.boxShadow = '0 0 15px rgba(255,77,77,0.5)';
+    
+    // Add shake animation
+    loginBox.style.animation = 'none';
+    setTimeout(() => {
+      loginBox.style.animation = 'shake 0.5s';
+    }, 10);
+    
+    // Create shake animation
+    if (!document.getElementById('shake-animation')) {
+      const style = document.createElement('style');
+      style.id = 'shake-animation';
+      style.innerHTML = `
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+          20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+      `;
+      document.head.appendChild(style);
+    }
+    
+    // Reset after 2 seconds
+    setTimeout(() => {
+      keyInput.placeholder = originalPlaceholder;
+      keyInput.style.borderColor = 'rgba(0,255,68,0.3)';
+      keyInput.style.boxShadow = '0 5px 20px rgba(0,0,0,0.5)';
+      loginBox.style.animation = '';
+    }, 2000);
+  }
+}
+
+/* PANEL DATA */
+const data = [
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟭", link:"https://t.me/bot1"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟮", link:"https://t.me/bot2"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟯", link:"https://t.me/bot3"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟰", link:"https://t.me/bot4"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟱", link:"https://t.me/bot5"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟲", link:"https://t.me/bot6"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟳", link:"https://t.me/bot7"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟴", link:"https://t.me/bot8"},
+  {title:"𝗧𝗜𝗟𝗘 𝟵", link:"https://t.me/bot9"},
+  {title:"𝗧𝗜𝗟𝗘 𝟭𝟬", link:"https://t.me/bot10"},
+  {title:"𝗧𝗜𝗟𝗘 𝟭𝟭", link:"https://t.me/bot11"},
+  {title:"𝗧𝗜𝗟𝗘 𝟭𝟮", link:"https://t.me/bot12"},
+  {title:"𝗧𝗜𝗟𝗘 𝟭𝟯", link:"https://t.me/bot13"},
+  {title:"𝗧𝗜𝗟𝗘 𝟭𝟰", link:"https://t.me/bot14"},
+  {title:"𝗧𝗜𝗟𝗘 𝟭𝟱", link:"https://t.me/bot15"}
+];
+
+const panel = document.getElementById('panel');
+function populatePanel(){
+  panel.innerHTML = '';
+  data.forEach((d, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.animationDelay = (i * 0.1) + 's';
+    card.style.animation = 'fadeInUp 0.5s ease forwards';
+    card.innerHTML = `
+      <div class="title">${d.title}</div>
+      <div class="link">${d.link}</div>
+      <button class="copy" data-i="${i}">
+        <i class="fas fa-copy"></i> COPY LINK
+      </button>
+    `;
+    panel.appendChild(card);
+  });
+  
+  // Add fadeInUp animation
+  if (!document.getElementById('fade-animation')) {
+    const style = document.createElement('style');
+    style.id = 'fade-animation';
+    style.innerHTML = `
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+}
+
+/* COPY BUTTON FUNCTIONALITY */
+document.addEventListener('click', function(e) {
+  if (e.target.classList.contains('copy') || e.target.closest('.copy')) {
+    const button = e.target.classList.contains('copy') ? e.target : e.target.closest('.copy');
+    const index = button.getAttribute('data-i');
+    
+    if (index !== null && data[index]) {
+      const textToCopy = data[index].link;
+      
+      // Use modern clipboard API if available
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textToCopy)
+          .then(() => {
+            showCopySuccess(button);
+          })
+          .catch(() => {
+            fallbackCopy(textToCopy, button);
+          });
+      } else {
+        fallbackCopy(textToCopy, button);
+      }
+    }
+  }
+});
+
+function showCopySuccess(button) {
+  const originalText = button.innerHTML;
+  button.classList.add('copied');
+  button.innerHTML = '<i class="fas fa-check"></i> COPIED!';
+  
+  setTimeout(() => {
+    button.classList.remove('copied');
+    button.innerHTML = originalText;
+  }, 1500);
+}
+
+function fallbackCopy(text, button) {
+  const textArea = document.createElement('textarea');
+  textArea.value = text;
+  textArea.style.position = 'fixed';
+  textArea.style.opacity = '0';
+  document.body.appendChild(textArea);
+  textArea.select();
+  
+  try {
+    const successful = document.execCommand('copy');
+    if (successful) {
+      showCopySuccess(button);
+    } else {
+      button.innerHTML = '<i class="fas fa-times"></i> ERROR';
+      setTimeout(() => {
+        button.innerHTML = '<i class="fas fa-copy"></i> COPY LINK';
+      }, 1500);
+    }
+  } catch (err) {
+    button.innerHTML = '<i class="fas fa-times"></i> ERROR';
+    setTimeout(() => {
+      button.innerHTML = '<i class="fas fa-copy"></i> COPY LINK';
+    }, 1500);
+  }
+  
+  document.body.removeChild(textArea);
+}
+
+/* HACK ITEMS HOVER EFFECTS */
+const hackItems = document.querySelectorAll('.hack-item');
+hackItems.forEach(item => {
+  item.addEventListener('mouseenter', function() {
+    this.style.transform = 'translateY(-3px)';
+  });
+  
+  item.addEventListener('mouseleave', function() {
+    this.style.transform = 'translateY(0)';
+  });
+  
+  item.addEventListener('click', function() {
+    this.style.transform = 'scale(0.95)';
+    setTimeout(() => {
+      this.style.transform = 'translateY(-3px)';
+    }, 150);
+  });
+});
+
+/* SMOOTH SCROLL FOR ANCHOR LINKS */
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    e.preventDefault();
+    const targetId = this.getAttribute('href');
+    if (targetId === '#') return;
+    
+    const targetElement = document.querySelector(targetId);
+    if (targetElement) {
+      window.scrollTo({
+        top: targetElement.offsetTop - 20,
+        behavior: 'smooth'
+      });
+    }
+  });
+});
+
+/* PERFORMANCE OPTIMIZATION - PAUSE MATRIX WHEN TAB INACTIVE */
+document.addEventListener('visibilitychange', function() {
+  if (document.hidden) {
+    if (matrixAnimationId) {
+      cancelAnimationFrame(matrixAnimationId);
+      matrixAnimationId = null;
+    }
+  } else {
+    if (!matrixAnimationId) {
+      const canvas = document.getElementById('matrix');
+      const ctx = canvas.getContext('2d');
+      
+      let fontSize = 14;
+      let cols = 0;
+      let drops = [];
+      
+      function resizeCanvas(){
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        cols = Math.max(1, Math.floor(canvas.width / fontSize));
+        drops = new Array(cols).fill(1);
+      }
+      
+      resizeCanvas();
+      
+      function drawMatrix(){
+        ctx.fillStyle = 'rgba(0,0,0,0.05)';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+      
+        ctx.font = `${fontSize}px monospace`;
+        ctx.fillStyle = '#00ff44';
+      
+        for(let i=0;i<drops.length;i++){
+          const text = Math.random() > 0.5 ? '1' : '0';
+          const x = i * fontSize;
+          const y = drops[i] * fontSize;
+          
+          ctx.fillText(text, x, y);
+          
+          if(y > canvas.height && Math.random() > 0.975){
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+      }
+      
+      function animate(){
+        drawMatrix();
+        matrixAnimationId = requestAnimationFrame(animate);
+      }
+      
+      animate();
+    }
+  }
+});
+
+/* CLEANUP ON PAGE UNLOAD */
+window.addEventListener('beforeunload', function() {
+  if (matrixAnimationId) {
+    cancelAnimationFrame(matrixAnimationId);
+  }
+});
+
+/* ENSURE ALL ELEMENTS LOAD PROPERLY */
+window.addEventListener('load', function() {
+  // Force redraw to fix any rendering issues
+  document.body.style.opacity = '0';
+  setTimeout(() => {
+    document.body.style.transition = 'opacity 0.3s';
+    document.body.style.opacity = '1';
+  }, 100);
+});
+</script>
+
+</body>
+</html>
